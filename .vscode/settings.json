@@ -29,7 +29,7 @@
   },
   "[makefile]": {
     "editor.formatOnSave": false,
-    "editor.insertSpaces": true,
+    "editor.insertSpaces": false,
     "editor.rulers": [
       80
     ],
