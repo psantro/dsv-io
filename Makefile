@@ -44,7 +44,7 @@ help:
 	@printf '%s\n' \
 		'Usage: make <target>' \
 		'' \
-		'  all                Run the full clean, build, test, and Valgrind workflow' \
+		'  all                Run the full clean, build, test workflow' \
 		'  build              Build the shared library' \
 		'  clean              Remove bin/ and obj/' \
 		'  help               Show this help (default)' \
