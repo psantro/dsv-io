@@ -1,136 +1,135 @@
 {
-    "version": "2.0.0",
-    "options": {
-        "cwd": "${workspaceFolder}"
+  "version": "2.0.0",
+  "options": {
+    "cwd": "${workspaceFolder}"
+  },
+  "tasks": [
+    {
+      "label": "Build: Project",
+      "detail": "Rebuild the library and refresh compile commands.",
+      "type": "process",
+      "command": "bear",
+      "args": [
+        "--",
+        "make",
+        "-B",
+        "build"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": {
+        "owner": "cpp",
+        "fileLocation": [
+          "relative",
+          "${workspaceFolder}"
+        ],
+        "pattern": {
+          "regexp": "^(.*):(\\d+):(\\d+): (warning|error|fatal error): (.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "message": 5
+        }
+      }
     },
-    "tasks": [
-        {
-            "label": "Build: Project",
-            "detail": "Rebuild the library and refresh compile commands.",
-            "type": "process",
-            "command": "bear",
-            "args": [
-                "--",
-                "make",
-                "-B",
-                "build"
-            ],
-            "group": {
-                "kind": "build",
-                "isDefault": true
-            },
-            "problemMatcher": {
-                "owner": "cpp",
-                "fileLocation": [
-                    "relative",
-                    "${workspaceFolder}"
-                ],
-                "pattern": {
-                    "regexp": "^(.*):(\\d+):(\\d+): (warning|error|fatal error): (.*)$",
-                    "file": 1,
-                    "line": 2,
-                    "column": 3,
-                    "severity": 4,
-                    "message": 5
-                }
-            }
-        },
-        {
-            "label": "Clean: Project",
-            "detail": "Remove bin/ and obj/.",
-            "type": "process",
-            "command": "make",
-            "args": [
-                "clean"
-            ],
-            "problemMatcher": []
-        },
-        {
-            "label": "Clean: Tests",
-            "detail": "Remove tests/bin/ and tests/obj/.",
-            "type": "process",
-            "command": "make",
-            "args": [
-                "test-clean"
-            ],
-            "problemMatcher": []
-        },
-        {
-            "label": "Clean: All",
-            "detail": "Remove all build outputs.",
-            "command": "make",
-            "args": [
-                "clean",
-                "test-clean"
-            ],
-            "problemMatcher": []
-        },
-        {
-            "label": "Test: Build",
-            "detail": "Build the library and test executables.",
-            "type": "process",
-            "command": "make",
-            "args": [
-                "build",
-                "test-build"
-            ],
-            "problemMatcher": {
-                "owner": "cpp",
-                "fileLocation": [
-                    "relative",
-                    "${workspaceFolder}"
-                ],
-                "pattern": {
-                    "regexp": "^(.*):(\\d+):(\\d+): (warning|error|fatal error): (.*)$",
-                    "file": 1,
-                    "line": 2,
-                    "column": 3,
-                    "severity": 4,
-                    "message": 5
-                }
-            }
-        },
-        {
-            "label": "Test: Run Selected",
-            "detail": "Run tests with or without Valgrind.",
-            "type": "process",
-            "command": "make",
-            "args": [
-                "${input:test:run:option}"
-            ],
-            "problemMatcher": []
-        },
-        {
-            "label": "Test: Run All",
-            "detail": "Build tests, then run them in the selected mode.",
-            "dependsOn": [
-                "Test: Build",
-                "Test: Run Selected"
-            ],
-            "dependsOrder": "sequence",
-            "group": {
-                "kind": "test",
-                "isDefault": true
-            },
-            "problemMatcher": []
+    {
+      "label": "Clean: Project",
+      "detail": "Remove bin/ and obj/.",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "clean"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Clean: Tests",
+      "detail": "Remove tests/bin/ and tests/obj/.",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "test-clean"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Clean: All",
+      "detail": "Remove all build outputs.",
+      "command": "make",
+      "args": [
+        "clean",
+        "test-clean"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Test: Build",
+      "detail": "Build the test binaries.",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "test-build"
+      ],
+      "problemMatcher": {
+        "owner": "cpp",
+        "fileLocation": [
+          "relative",
+          "${workspaceFolder}"
+        ],
+        "pattern": {
+          "regexp": "^(.*):(\\d+):(\\d+): (warning|error|fatal error): (.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "message": 5
         }
-    ],
-    "inputs": [
+      }
+    },
+    {
+      "label": "Test: Run All",
+      "detail": "Run tests with or without Valgrind.",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "${input:test:run:option}"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Test: Build All + Run All",
+      "detail": "Build tests, then run them in the selected mode.",
+      "dependsOn": [
+        "Test: Build",
+        "Test: Run All"
+      ],
+      "dependsOrder": "sequence",
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "test:run:option",
+      "type": "pickString",
+      "description": "Do you want to run the tests with or without Valgrind?",
+      "options": [
         {
-            "id": "test:run:option",
-            "type": "pickString",
-            "description": "Do you want to run the tests with or without Valgrind?",
-            "options": [
-                {
-                    "label": "With Valgrind",
-                    "value": "test-run-valgrind"
-                },
-                {
-                    "label": "Without Valgrind",
-                    "value": "test-run"
-                }
-            ],
-            "default": "test-run-valgrind"
+          "label": "With Valgrind",
+          "value": "test-run-valgrind"
+        },
+        {
+          "label": "Without Valgrind",
+          "value": "test-run"
         }
-    ]
+      ],
+      "default": "test-run-valgrind"
+    }
+  ]
 }
