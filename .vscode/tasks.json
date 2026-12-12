@@ -5,7 +5,7 @@
     },
     "tasks": [
         {
-            "label": "bear: make",
+            "label": "Build: Project",
             "type": "process",
             "command": "bear",
             "args": [
@@ -20,12 +20,72 @@
             "problemMatcher": "$gcc"
         },
         {
-            "label": "make clean",
+            "label": "Test: Build",
+            "type": "process",
+            "command": "make",
+            "args": [
+                "build",
+                "test-build"
+            ],
+            "problemMatcher": "$gcc"
+        },
+        {
+            "label": "Test: Run",
+            "type": "process",
+            "command": "make",
+            "args": [
+                "test"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "Test: Valgrind",
+            "type": "process",
+            "command": "make",
+            "args": [
+                "test-valgrind"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "Test: Run All",
+            "dependsOn": [
+                "Test: Build",
+                "Test: Run",
+                "Test: Valgrind"
+            ],
+            "dependsOrder": "sequence",
+            "group": {
+                "kind": "test",
+                "isDefault": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Clean: Project",
             "type": "process",
             "command": "make",
             "args": [
                 "clean"
             ],
+            "problemMatcher": []
+        },
+        {
+            "label": "Clean: Tests",
+            "type": "process",
+            "command": "make",
+            "args": [
+                "test-clean"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "Clean: All",
+            "dependsOn": [
+                "Clean: Project",
+                "Clean: Tests"
+            ],
+            "dependsOrder": "sequence",
             "problemMatcher": []
         }
     ]

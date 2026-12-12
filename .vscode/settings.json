@@ -5,7 +5,7 @@
         "editor.insertSpaces": true,
         "editor.rulers": [
             80
-        ],
+        ]
     },
     "[json]": {
         "editor.defaultFormatter": "vscode.json-language-features",
@@ -26,6 +26,17 @@
     "editor.detectIndentation": false,
     "files.encoding": "utf8",
     "files.eol": "\n",
+    "files.exclude": {
+        ".cache/": true,
+        "**/.DS_Store": true,
+        "**/.git": true,
+        "**/.hg": true,
+        "**/.jj": true,
+        "**/.svn": true,
+        "**/bin": true,
+        "**/obj": true,
+        "**/Thumbs.db": true
+    },
     "files.insertFinalNewline": true,
     "files.trimTrailingWhitespace": true
 }
