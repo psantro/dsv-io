@@ -21,7 +21,7 @@ TEST_SOURCES := $(wildcard $(TEST_SRC_DIR)/*.c)
 TEST_OBJECTS := $(patsubst \
 	$(TEST_SRC_DIR)/%.c,$(TEST_OBJ_DIR)/%.o,$(TEST_SOURCES))
 TEST_DEPS := $(TEST_OBJECTS:.o=.d)
-TEST_EXECUTABLES := $(patsubst \
+TEST_BINARIES := $(patsubst \
 	$(TEST_SRC_DIR)/%.c,$(TEST_BIN_DIR)/%,$(TEST_SOURCES))
 CRITERION_CFLAGS := $(shell pkg-config --cflags criterion 2>/dev/null)
 CRITERION_LIBS := $(shell pkg-config --libs criterion 2>/dev/null)
@@ -53,13 +53,13 @@ help:
 		'  build              Build the shared library' \
 		'  clean              Remove bin/ and obj/' \
 		'  help               Show this help (default)' \
-		'  test-build         Build test executables' \
+		'  test-build         Build test binaries' \
 		'  test-clean         Remove tests/bin/ and tests/obj/' \
 		'  test-run           Run tests' \
 		'  test-run-valgrind  Run tests under Valgrind'
 
-test-build: $(TEST_EXECUTABLES)
-	@printf '%s\n' 'Test executables are built.'
+test-build: $(TEST_BINARIES)
+	@printf '%s\n' 'Test binaries are built.'
 
 test-clean:
 	@printf '%s\n' 'Cleaning test build outputs.'
@@ -67,16 +67,16 @@ test-clean:
 
 test-run:
 	@set -e; \
-	for executable in $(TEST_EXECUTABLES); do \
-		printf 'Running %s\n' "$$executable"; \
-		./$$executable; \
+	for binary in $(TEST_BINARIES); do \
+		printf 'Running %s\n' "$$binary"; \
+		./$$binary; \
 	done
 
 test-run-valgrind: check-valgrind
 	@set -e; \
-	for executable in $(TEST_EXECUTABLES); do \
-		printf 'Running %s under Valgrind\n' "$$executable"; \
-		$(VALGRIND) $(VALGRIND_FLAGS) ./$$executable; \
+	for binary in $(TEST_BINARIES); do \
+		printf 'Running %s under Valgrind\n' "$$binary"; \
+		$(VALGRIND) $(VALGRIND_FLAGS) ./$$binary; \
 	done
 
 # Build rules
