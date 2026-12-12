@@ -1,0 +1,20 @@
+[
+  {
+    "arguments": [
+      "/usr/bin/clang",
+      "-I/home/psantro/dsv-io/include",
+      "-std=c23",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fPIC",
+      "-c",
+      "-o",
+      "obj/dsv_i.o",
+      "src/dsv_i.c"
+    ],
+    "directory": "/home/psantro/dsv-io",
+    "file": "/home/psantro/dsv-io/src/dsv_i.c",
+    "output": "/home/psantro/dsv-io/obj/dsv_i.o"
+  }
+]
