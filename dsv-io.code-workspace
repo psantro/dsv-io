@@ -1,14 +1,14 @@
 {
-    "folders": [
-        {
-            "path": "."
-        }
-    ],
-    "settings": {
-        "files.associations": {
-            "*.c": "c",
-            "*.h": "c",
-            "Makefile": "makefile"
-        }
+  "folders": [
+    {
+      "path": "."
     }
+  ],
+  "settings": {
+    "files.associations": {
+      "*.c": "c",
+      "*.h": "c",
+      "Makefile": "makefile"
+    }
+  }
 }
