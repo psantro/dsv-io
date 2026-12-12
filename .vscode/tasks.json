@@ -6,6 +6,7 @@
     "tasks": [
         {
             "label": "Build: Project",
+            "detail": "Rebuild the library and refresh compile commands.",
             "type": "process",
             "command": "bear",
             "args": [
@@ -21,49 +22,8 @@
             "problemMatcher": "$gcc"
         },
         {
-            "label": "Test: Build",
-            "type": "process",
-            "command": "make",
-            "args": [
-                "build",
-                "test-build"
-            ],
-            "problemMatcher": "$gcc"
-        },
-        {
-            "label": "Test: Run",
-            "type": "process",
-            "command": "make",
-            "args": [
-                "test-run"
-            ],
-            "problemMatcher": []
-        },
-        {
-            "label": "Test: Run with Valgrind",
-            "type": "process",
-            "command": "make",
-            "args": [
-                "test-run-valgrind"
-            ],
-            "problemMatcher": []
-        },
-        {
-            "label": "Test: Run All",
-            "command": "make",
-            "args": [
-                "test-build",
-                "test-run",
-                "test-run-valgrind"
-            ],
-            "group": {
-                "kind": "test",
-                "isDefault": true
-            },
-            "problemMatcher": []
-        },
-        {
             "label": "Clean: Project",
+            "detail": "Remove bin/ and obj/.",
             "type": "process",
             "command": "make",
             "args": [
@@ -73,6 +33,7 @@
         },
         {
             "label": "Clean: Tests",
+            "detail": "Remove tests/bin/ and tests/obj/.",
             "type": "process",
             "command": "make",
             "args": [
@@ -82,12 +43,66 @@
         },
         {
             "label": "Clean: All",
+            "detail": "Remove all build outputs.",
             "command": "make",
             "args": [
                 "clean",
                 "test-clean"
             ],
             "problemMatcher": []
+        },
+        {
+            "label": "Test: Build",
+            "detail": "Build the library and test executables.",
+            "type": "process",
+            "command": "make",
+            "args": [
+                "build",
+                "test-build"
+            ],
+            "problemMatcher": "$gcc"
+        },
+        {
+            "label": "Test: Run Selected",
+            "detail": "Run tests with or without Valgrind.",
+            "type": "process",
+            "command": "make",
+            "args": [
+                "${input:test:run:option}"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "Test: Run All",
+            "detail": "Build tests, then run them in the selected mode.",
+            "dependsOn": [
+                "Test: Build",
+                "Test: Run Selected"
+            ],
+            "dependsOrder": "sequence",
+            "group": {
+                "kind": "test",
+                "isDefault": true
+            },
+            "problemMatcher": []
+        }
+    ],
+    "inputs": [
+        {
+            "id": "test:run:option",
+            "type": "pickString",
+            "description": "Do you want to run the tests with or without Valgrind?",
+            "options": [
+                {
+                    "label": "With Valgrind",
+                    "value": "test-run-valgrind"
+                },
+                {
+                    "label": "Without Valgrind",
+                    "value": "test-run"
+                }
+            ],
+            "default": "test-run-valgrind"
         }
     ]
 }
