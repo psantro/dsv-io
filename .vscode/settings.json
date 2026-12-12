@@ -2,10 +2,12 @@
     "[c]": {
         "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd",
         "editor.formatOnSave": true,
+        "editor.indentSize": "tabSize",
         "editor.insertSpaces": true,
         "editor.rulers": [
             80
-        ]
+        ],
+        "editor.tabSize": 2
     },
     "[json]": {
         "editor.defaultFormatter": "vscode.json-language-features",
