@@ -7,13 +7,13 @@ The test suite uses [Criterion](https://criterion.readthedocs.io/). Each C file 
 
 ```sh
 make build test-build
-make test
+make test-run
 ```
 
 If Valgrind is installed, run the built test executables under it with:
 
 ```sh
-make test-valgrind
+make test-run-valgrind
 ```
 
 The initial test verifies that `bin/libdsv-io.so` can be loaded and closed.

@@ -34,27 +34,27 @@
             "type": "process",
             "command": "make",
             "args": [
-                "test"
+                "test-run"
             ],
             "problemMatcher": []
         },
         {
-            "label": "Test: Valgrind",
+            "label": "Test: Run with Valgrind",
             "type": "process",
             "command": "make",
             "args": [
-                "test-valgrind"
+                "test-run-valgrind"
             ],
             "problemMatcher": []
         },
         {
             "label": "Test: Run All",
-            "dependsOn": [
-                "Test: Build",
-                "Test: Run",
-                "Test: Valgrind"
+            "command": "make",
+            "args": [
+                "test-build",
+                "test-run",
+                "test-run-valgrind"
             ],
-            "dependsOrder": "sequence",
             "group": {
                 "kind": "test",
                 "isDefault": true
@@ -81,11 +81,11 @@
         },
         {
             "label": "Clean: All",
-            "dependsOn": [
-                "Clean: Project",
-                "Clean: Tests"
+            "command": "make",
+            "args": [
+                "clean",
+                "test-clean"
             ],
-            "dependsOrder": "sequence",
             "problemMatcher": []
         }
     ]
