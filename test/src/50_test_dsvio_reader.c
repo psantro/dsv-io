@@ -1,6 +1,10 @@
 #include "dsvio_reader.h"
 #include "shared/test_suite_dsvio.c"
 
+/**
+ * @brief Construct a new Test object
+ *
+ */
 Test(dsvio_tests, always_passes) {
   dsvio_dummy_read_dsv_t dsvio_dummmy_read_dsv =
     (dsvio_dummy_read_dsv_t)dlsym(libdsvio, "dsvio_dummy_read_dsv");
