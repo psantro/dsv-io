@@ -13,10 +13,6 @@
         "build",
         "BUILD=${input:buildMode}"
       ],
-      "group": {
-        "kind": "build",
-        "isDefault": true
-      },
       "problemMatcher": {
         "owner": "cpp",
         "fileLocation": [
@@ -46,6 +42,10 @@
         "test-build",
         "BUILD=debug"
       ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
       "problemMatcher": {
         "owner": "cpp",
         "fileLocation": [
@@ -159,16 +159,6 @@
       "args": [
         "${input:testMode}"
       ],
-      "problemMatcher": []
-    },
-    {
-      "label": "Test: Build + Run",
-      "detail": "Build the tests, then run them in the selected mode.",
-      "dependsOn": [
-        "Test: Build",
-        "Test: Run"
-      ],
-      "dependsOrder": "sequence",
       "group": {
         "kind": "test",
         "isDefault": true
@@ -244,7 +234,7 @@
           "value": "test-run"
         }
       ],
-      "default": "test-run-valgrind"
+      "default": "test-run"
     },
     {
       "id": "testBinary",
