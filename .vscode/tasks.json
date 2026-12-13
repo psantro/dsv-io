@@ -1,0 +1,251 @@
+{
+  "version": "2.0.0",
+  "options": {
+    "cwd": "${workspaceFolder}"
+  },
+  "tasks": [
+    {
+      "label": "Build: Project",
+      "detail": "Build the shared library (incremental).",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "build",
+        "BUILD=${input:buildMode}"
+      ],
+      "problemMatcher": {
+        "owner": "cpp",
+        "fileLocation": [
+          "autoDetect",
+          "${workspaceFolder}"
+        ],
+        "pattern": {
+          "regexp": "^(.*):(\\d+):(\\d+): (warning|error|fatal error): (.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "message": 5
+        }
+      }
+    },
+    {
+      "label": "Build: Compile Commands",
+      "detail": "Rebuild with Bear to refresh compile_commands.json.",
+      "type": "process",
+      "command": "bear",
+      "args": [
+        "--",
+        "make",
+        "-B",
+        "build",
+        "test-build",
+        "BUILD=debug"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": {
+        "owner": "cpp",
+        "fileLocation": [
+          "autoDetect",
+          "${workspaceFolder}"
+        ],
+        "pattern": {
+          "regexp": "^(.*):(\\d+):(\\d+): (warning|error|fatal error): (.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "message": 5
+        }
+      }
+    },
+    {
+      "label": "Clean: Project",
+      "detail": "Remove bin/ and obj/.",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "clean"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Clean: Tests",
+      "detail": "Remove test/bin/ and test/obj/.",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "test-clean"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Clean: Docs",
+      "detail": "Remove docs/.",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "docs-clean"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Clean: All",
+      "detail": "Remove all build outputs and generated docs.",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "clean",
+        "test-clean",
+        "docs-clean"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Docs: Generate",
+      "detail": "Generate the HTML documentation in docs/html.",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "docs"
+      ],
+      "problemMatcher": {
+        "owner": "doxygen",
+        "fileLocation": [
+          "autoDetect",
+          "${workspaceFolder}"
+        ],
+        "pattern": {
+          "regexp": "^(.*):(\\d+): (warning|error): (.*)$",
+          "file": 1,
+          "line": 2,
+          "severity": 3,
+          "message": 4
+        }
+      }
+    },
+    {
+      "label": "Test: Build",
+      "detail": "Build the test binaries.",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "test-build"
+      ],
+      "problemMatcher": {
+        "owner": "cpp",
+        "fileLocation": [
+          "autoDetect",
+          "${workspaceFolder}"
+        ],
+        "pattern": {
+          "regexp": "^(.*):(\\d+):(\\d+): (warning|error|fatal error): (.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "message": 5
+        }
+      }
+    },
+    {
+      "label": "Test: Run",
+      "detail": "Run the tests with or without Valgrind (debug build).",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "${input:testMode}"
+      ],
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Test: CI",
+      "detail": "Run the full CI flow (debug tests, then release + Valgrind).",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "ci"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Test: Debug Server",
+      "detail": "Start one Criterion test under lldb-server on port 1234.",
+      "type": "process",
+      "command": "${workspaceFolder}/test/bin/${input:testBinary}",
+      "args": [
+        "--debug",
+        "--filter",
+        "${input:testFilter}"
+      ],
+      "dependsOn": "Test: Build",
+      "isBackground": true,
+      "hide": true,
+      "problemMatcher": {
+        "owner": "criterion",
+        "pattern": {
+          "regexp": "^NEVER_MATCHES$",
+          "file": 1,
+          "message": 1
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "^Process .* created",
+          "endsPattern": "Listening on port"
+        }
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "id": "buildMode",
+      "type": "pickString",
+      "description": "Build in development or production mode?",
+      "options": [
+        {
+          "label": "Development Build",
+          "value": "debug"
+        },
+        {
+          "label": "Production Build",
+          "value": "release"
+        }
+      ],
+      "default": "debug"
+    },
+    {
+      "id": "testMode",
+      "type": "pickString",
+      "description": "Run the tests with or without Valgrind?",
+      "options": [
+        {
+          "label": "With Valgrind",
+          "value": "test-run-valgrind"
+        },
+        {
+          "label": "Without Valgrind",
+          "value": "test-run"
+        }
+      ],
+      "default": "test-run"
+    },
+    {
+      "id": "testBinary",
+      "type": "promptString",
+      "description": "Test binary name (a file in test/bin)."
+    },
+    {
+      "id": "testFilter",
+      "type": "promptString",
+      "description": "Criterion filter, as suite/test (* for all).",
+      "default": "*"
+    }
+  ]
+}

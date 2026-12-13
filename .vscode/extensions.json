@@ -1,0 +1,10 @@
+{
+  "recommendations": [
+    "cschlosser.doxdocgen",
+    "llvm-vs-code-extensions.vscode-clangd",
+    "vadimcn.vscode-lldb"
+  ],
+  "unwantedRecommendations": [
+    "ms-vscode.cpptools"
+  ]
+}

@@ -51,5 +51,11 @@ Module.symvers
 Mkfile.old
 dkms.conf
 
-# debug information files
+# Debug Information Files
 *.dwo
+
+# Build Related Directories
+**/bin/
+**/obj/
+docs/
+compile_commands.json

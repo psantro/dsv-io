@@ -1,0 +1,45 @@
+---
+Language: C
+BasedOnStyle: LLVM
+
+# Layout
+ColumnLimit: 80
+IndentWidth: 2
+ContinuationIndentWidth: 2
+TabWidth: 2
+UseTab: Never
+MaxEmptyLinesToKeep: 2
+
+# Braces: attached everywhere (K&R-style, including functions)
+BreakBeforeBraces: Attach
+
+# Call/parameter wrapping: one per line, closing paren on its own line
+AlignAfterOpenBracket: BlockIndent
+BinPackArguments: false
+BinPackParameters: false
+AllowAllArgumentsOnNextLine: false
+
+# Ternaries / binary operators break before the operator
+BreakBeforeTernaryOperators: true
+BreakBeforeBinaryOperators: None
+
+# Types and qualifiers: `char const *p`, `void *p`
+PointerAlignment: Right
+QualifierAlignment: Right
+
+# Keep things from collapsing onto one line
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+AllowShortCaseLabelsOnASingleLine: false
+
+# Includes and preprocessor
+SortIncludes: CaseSensitive
+IndentPPDirectives: None
+SpacesBeforeTrailingComments: 1
+
+# Misc
+SpaceAfterCStyleCast: false
+SpacesInParentheses: false
+...

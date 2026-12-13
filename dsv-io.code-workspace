@@ -1,0 +1,18 @@
+{
+  "folders": [
+    {
+      "path": "."
+    }
+  ],
+  "settings": {
+    "files.associations": {
+      ".clang-format": "yaml",
+      ".clang-tidy": "yaml",
+      ".clangd": "yaml",
+      "*.c": "c",
+      "*.h": "c",
+      "Doxyfile": "properties",
+      "Makefile": "makefile"
+    }
+  }
+}

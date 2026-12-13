@@ -1,0 +1,31 @@
+# Minimal Doxygen configuration for libdsvio.
+# Everything not listed here keeps Doxygen's default.
+# Generate a full reference with `doxygen -g` if you need more options.
+
+PROJECT_NAME           = "libdsvio"
+PROJECT_BRIEF          = "Shared library for reading DSV data"
+
+# Keep this in sync with DOCS_DIR in the Makefile (HTML ends up in docs/html).
+OUTPUT_DIRECTORY       = docs
+
+# Input
+INPUT                  = include src test
+FILE_PATTERNS          = *.h *.c
+RECURSIVE              = YES
+OPTIMIZE_OUTPUT_FOR_C  = YES
+
+# Document everything at first so the site is not empty. Switch to NO once
+# your public API has doc comments, to list only documented symbols.
+EXTRACT_ALL            = YES
+EXTRACT_STATIC         = YES
+
+# Output
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+GENERATE_TREEVIEW      = YES
+HAVE_DOT               = NO
+
+# Diagnostics. Set WARN_AS_ERROR to FAIL_ON_WARNINGS to fail CI on any warning.
+QUIET                  = YES
+WARN_IF_UNDOCUMENTED   = YES
+WARN_AS_ERROR          = NO

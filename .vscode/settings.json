@@ -1,0 +1,72 @@
+{
+  "[c]": {
+    "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd",
+    "editor.formatOnSave": true,
+    "editor.indentSize": "tabSize",
+    "editor.insertSpaces": true,
+    "editor.rulers": [
+      80
+    ],
+    "editor.tabSize": 2
+  },
+  "[json]": {
+    "editor.defaultFormatter": "vscode.json-language-features",
+    "editor.formatOnSave": true,
+    "editor.insertSpaces": true,
+    "editor.rulers": [
+      80
+    ],
+    "editor.tabSize": 2
+  },
+  "[jsonc]": {
+    "editor.defaultFormatter": "vscode.json-language-features",
+    "editor.formatOnSave": true,
+    "editor.insertSpaces": true,
+    "editor.rulers": [
+      80
+    ],
+    "editor.tabSize": 2
+  },
+  "[makefile]": {
+    "editor.formatOnSave": false,
+    "editor.insertSpaces": false,
+    "editor.rulers": [
+      80
+    ],
+    "editor.tabSize": 2
+  },
+  "[yaml]": {
+    "editor.insertSpaces": true,
+    "editor.rulers": [
+      80
+    ],
+    "editor.tabSize": 2
+  },
+  "editor.detectIndentation": false,
+  "files.encoding": "utf8",
+  "files.eol": "\n",
+  "files.exclude": {
+    ".cache/": true,
+    "**/.DS_Store": true,
+    "**/.git": true,
+    "**/.hg": true,
+    "**/.jj": true,
+    "**/.svn": true,
+    "**/bin": true,
+    "**/obj": true,
+    "**/Thumbs.db": true
+  },
+  "files.insertFinalNewline": true,
+  "files.readonlyInclude": {
+    "**/bin/": true,
+    "**/docs/": true,
+    "**/obj/": true,
+    "compile_commands.json": true,
+    "LICENSE": true
+  },
+  "files.trimTrailingWhitespace": true,
+  "search.exclude": {
+    "**/docs/html": true,
+    "compile_commands.json": true
+  }
+}
