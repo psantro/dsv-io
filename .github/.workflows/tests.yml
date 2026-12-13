@@ -1,0 +1,27 @@
+name: Tests
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang pkg-config libcriterion-dev valgrind
+
+      - name: Build and run the tests
+        run: make BUILD=debug test-run
+
+      - name: Run the release build under Valgrind
+        run: make BUILD=release test-run-valgrind
