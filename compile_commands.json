@@ -8,10 +8,12 @@
       "-Wextra",
       "-Werror",
       "-fPIC",
+      "-O0",
+      "-g",
       "-c",
       "-o",
-      "obj/dsvio_reader.o",
-      "src/dsvio_reader.c"
+      "/home/psantro/dsv-io/obj/dsvio_reader.o",
+      "/home/psantro/dsv-io/src/dsvio_reader.c"
     ],
     "directory": "/home/psantro/dsv-io",
     "file": "/home/psantro/dsv-io/src/dsvio_reader.c",
@@ -26,10 +28,12 @@
       "-Wextra",
       "-Werror",
       "-fPIC",
+      "-O0",
+      "-g",
       "-c",
       "-o",
-      "obj/dsvio_writer.o",
-      "src/dsvio_writer.c"
+      "/home/psantro/dsv-io/obj/dsvio_writer.o",
+      "/home/psantro/dsv-io/src/dsvio_writer.c"
     ],
     "directory": "/home/psantro/dsv-io",
     "file": "/home/psantro/dsv-io/src/dsvio_writer.c",

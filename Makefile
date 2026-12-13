@@ -1,124 +1,210 @@
-.DEFAULT_GOAL := help
+# -----------------------------------------------------------------------------
+# libdsvio: shared library and Criterion test suite
+#
+# Run `make help` for the list of targets.
+# -----------------------------------------------------------------------------
 
+# Make settings ---------------------------------------------------------------
+
+.DEFAULT_GOAL := all
+.DELETE_ON_ERROR:
+.SUFFIXES:
+MAKEFLAGS += --no-builtin-rules
+
+# Options ---------------------------------------------------------------------
+# Override on the command line, e.g. `make build BUILD=release`.
+
+# debug | release. Changing it rebuilds the library objects.
+BUILD ?= debug
 CC := clang
-CFLAGS += -std=c23 -Wall -Wextra -Werror -fPIC
-CPPFLAGS += -I$(CURDIR)/include
-
-# Library
-SRC_DIR := src
-OBJ_DIR := obj
-BIN_DIR := bin
-SOURCES := $(wildcard $(SRC_DIR)/*.c)
-OBJECTS := $(patsubst $(SRC_DIR)/%.c,$(OBJ_DIR)/%.o,$(SOURCES))
-DEPS := $(OBJECTS:.o=.d)
-LIBRARY_BASENAME := libdsvio.so
-LIBRARY := $(BIN_DIR)/$(LIBRARY_BASENAME)
-
-# Tests
-TEST_SRC_DIR := tests/src
-TEST_OBJ_DIR := tests/obj
-TEST_BIN_DIR := tests/bin
-TEST_SOURCES := $(wildcard $(TEST_SRC_DIR)/*.c)
-TEST_OBJECTS := $(patsubst \
-  $(TEST_SRC_DIR)/%.c,$(TEST_OBJ_DIR)/%.o,$(TEST_SOURCES))
-TEST_DEPS := $(TEST_OBJECTS:.o=.d)
-TEST_BINARIES := $(patsubst \
-  $(TEST_SRC_DIR)/%.c,$(TEST_BIN_DIR)/%,$(TEST_SOURCES))
-CRITERION_CFLAGS := $(shell pkg-config --cflags criterion 2>/dev/null)
-CRITERION_LIBS := $(shell pkg-config --libs criterion 2>/dev/null)
-
-# Valgrind
+DIR_MODE ?= u=rwx,go=rx
+HEADERDIR ?= $(INCLUDEDIR)/dsvio
+HEADER_MODE ?= u=rw,go=r
+INCLUDEDIR ?= $(PREFIX)/include
+INSTALL ?= install
+LIBDIR ?= $(PREFIX)/lib
+LIB_MODE ?= u=rwx,go=rx
+PKG_CONFIG ?= pkg-config
+PREFIX ?= /usr/local
+RELEASE_OPTIMIZER ?= -O3
 VALGRIND ?= valgrind
 VALGRIND_FLAGS ?= --leak-check=full --error-exitcode=1
+WARNINGS ?= -Wall -Wextra -Werror
 
-.PHONY: all build clean help test-build test-clean test-run test-run-valgrind
-.PHONY: check-clang check-criterion check-valgrind
+ifeq ($(filter $(BUILD),debug release),)
+$(error BUILD must be 'debug' or 'release', got '$(BUILD)')
+endif
+
+# Project directories ---------------------------------------------------------
+
+BIN_DIR := $(CURDIR)/bin
+INCLUDE_DIR := $(CURDIR)/include
+OBJ_DIR := $(CURDIR)/obj
+SRC_DIR := $(CURDIR)/src
+TEST_DIR := $(CURDIR)/test
+TEST_BIN_DIR := $(TEST_DIR)/bin
+TEST_OBJ_DIR := $(TEST_DIR)/obj
+TEST_SRC_DIR := $(TEST_DIR)/src
+
+# Compiler flags --------------------------------------------------------------
+
+BASE_CFLAGS := -std=c23 $(WARNINGS) -fPIC
+CFLAGS_debug := -O0 -g
+CFLAGS_release := $(RELEASE_OPTIMIZER) -DNDEBUG
+CPPFLAGS += -I$(INCLUDE_DIR)
+# User-supplied CFLAGS come last so they can override the defaults.
+LIB_CFLAGS := $(BASE_CFLAGS) $(CFLAGS_$(BUILD)) $(CFLAGS)
+TEST_CFLAGS := $(BASE_CFLAGS) -O0 -g $(CFLAGS)
+
+# Library files ---------------------------------------------------------------
+
+DEPS = $(OBJECTS:.o=.d)
+# Records the compiler and flags of the last build. Objects depend on it, so
+# changing BUILD, CC or CFLAGS rebuilds them instead of mixing flavours.
+FLAGS_FILE := $(OBJ_DIR)/.flags
+LIBRARY := $(BIN_DIR)/libdsvio.so
+LIBRARY_NAME := $(notdir $(LIBRARY))
+OBJECTS = $(patsubst $(SRC_DIR)/%.c,$(OBJ_DIR)/%.o,$(SOURCES))
+SOURCES := $(wildcard $(SRC_DIR)/*.c)
+
+# Test files ------------------------------------------------------------------
+
+CRITERION_CFLAGS := $(shell $(PKG_CONFIG) --cflags criterion 2>/dev/null)
+CRITERION_LIBS := $(shell $(PKG_CONFIG) --libs criterion 2>/dev/null)
+TEST_BINARIES = $(TEST_NAMES:%=$(TEST_BIN_DIR)/%)
+TEST_DEPS = $(TEST_OBJECTS:.o=.d)
+TEST_LDLIBS := $(CRITERION_LIBS) -ldl
+TEST_NAMES = $(basename $(notdir $(TEST_SOURCES)))
+TEST_OBJECTS = $(TEST_NAMES:%=$(TEST_OBJ_DIR)/%.o)
+TEST_SOURCES := $(wildcard $(TEST_SRC_DIR)/*.c)
+
+# Installation destinations ---------------------------------------------------
+
+DEST_HEADERDIR = $(DESTDIR)$(HEADERDIR)
+DEST_LIBDIR = $(DESTDIR)$(LIBDIR)
+
+# Special targets -------------------------------------------------------------
+
+.PHONY: all build ci clean help install uninstall
+.PHONY: test-build test-clean test-run test-run-valgrind
+.PHONY: check-clang check-criterion check-valgrind FORCE
 .SECONDARY: $(TEST_OBJECTS)
 
-# User-facing targets
-all: clean build test-clean test-build test-run test-run-valgrind
+# Public targets --------------------------------------------------------------
+
+all: ## Build the library (default)
+all: build
+
+build: ## Build the shared library (BUILD=debug|release)
+build: $(LIBRARY)
+	@printf 'Built %s library: %s\n' "$(BUILD)" "$(LIBRARY)"
+
+ci: ## Full flow: debug tests, then release tests under Valgrind
+	$(MAKE) clean test-clean
+	$(MAKE) BUILD=debug test-run
+	$(MAKE) clean
+	$(MAKE) BUILD=release test-run-valgrind
 	@printf '%s\n' 'All requested build and test steps completed.'
 
-build: $(LIBRARY)
-	@printf 'Built shared library: %s\n' "$(LIBRARY)"
-
-clean:
+clean: ## Remove bin/ and obj/
 	@printf '%s\n' 'Cleaning library build outputs.'
 	$(RM) -r $(BIN_DIR) $(OBJ_DIR)
 
-help:
-	@printf '%s\n' \
-		'Usage: make <target>' \
-		'' \
-		'  all                Run clean, build, tests, and Valgrind' \
-		'  build              Build the shared library' \
-		'  clean              Remove bin/ and obj/' \
-		'  help               Show this help (default)' \
-		'  test-build         Build test binaries' \
-		'  test-clean         Remove tests/bin/ and tests/obj/' \
-		'  test-run           Run tests' \
-		'  test-run-valgrind  Run tests under Valgrind'
+help: ## Show this help
+	@printf '%s\n' 'Usage: make [BUILD=debug|release] <target>' ''
+	@awk 'BEGIN { FS = ":.*## " } \
+	  /^[a-zA-Z_-]+:.*## / { printf "  %-20s %s\n", $$1, $$2 }' \
+	  $(MAKEFILE_LIST)
 
+install: ## Install the library and headers under PREFIX
+install: $(LIBRARY)
+	$(INSTALL) -d -m $(DIR_MODE) $(DEST_LIBDIR) $(DEST_HEADERDIR)
+	$(INSTALL) -m $(LIB_MODE) $(LIBRARY) $(DEST_LIBDIR)/$(LIBRARY_NAME)
+	@set -e; cd $(INCLUDE_DIR); \
+	find . -type f -name '*.h' | while read -r header; do \
+		$(INSTALL) -D -m $(HEADER_MODE) "$$header" \
+			"$(DEST_HEADERDIR)/$$header"; \
+	done
+
+uninstall: ## Remove the installed library and headers
+	$(RM) $(DEST_LIBDIR)/$(LIBRARY_NAME)
+	$(RM) -r $(DEST_HEADERDIR)
+
+# Test targets ----------------------------------------------------------------
+
+test-build: ## Build the test binaries
 test-build: $(TEST_BINARIES)
 	@printf '%s\n' 'Test binaries are built.'
 
-test-clean:
+test-clean: ## Remove test/bin/ and test/obj/
 	@printf '%s\n' 'Cleaning test build outputs.'
 	$(RM) -r $(TEST_BIN_DIR) $(TEST_OBJ_DIR)
 
-test-run:
+test-run: ## Build and run the tests
+test-run: test-build $(LIBRARY)
 	@set -e; \
 	for binary in $(TEST_BINARIES); do \
 		printf 'Running %s\n' "$$binary"; \
-		./$$binary; \
+		"$$binary"; \
 	done
 
-test-run-valgrind: check-valgrind
+test-run-valgrind: ## Run the tests under Valgrind
+test-run-valgrind: check-valgrind test-build $(LIBRARY)
 	@set -e; \
 	for binary in $(TEST_BINARIES); do \
 		printf 'Running %s under Valgrind\n' "$$binary"; \
-		$(VALGRIND) $(VALGRIND_FLAGS) ./$$binary; \
+		$(VALGRIND) $(VALGRIND_FLAGS) "$$binary"; \
 	done
 
-# Build rules
+# Build rules -----------------------------------------------------------------
+
 $(BIN_DIR) $(OBJ_DIR) $(TEST_BIN_DIR) $(TEST_OBJ_DIR):
 	mkdir -p $@
 
-$(OBJ_DIR)/%.o: $(SRC_DIR)/%.c | $(OBJ_DIR) check-clang
-	$(CC) $(CPPFLAGS) $(CFLAGS) -MMD -MP -c $< -o $@
+$(FLAGS_FILE): FORCE | $(OBJ_DIR)
+	@printf '%s\n' '$(CC) $(CPPFLAGS) $(LIB_CFLAGS)' | cmp -s - $@ || \
+	  printf '%s\n' '$(CC) $(CPPFLAGS) $(LIB_CFLAGS)' > $@
 
 $(LIBRARY): $(OBJECTS) | $(BIN_DIR) check-clang
-	$(CC) -shared -o $@ $^
+	$(CC) $(LDFLAGS) -shared -o $@ $^ $(LDLIBS)
+
+$(OBJ_DIR)/%.o: $(SRC_DIR)/%.c $(FLAGS_FILE) | $(OBJ_DIR) check-clang
+	$(CC) $(CPPFLAGS) $(LIB_CFLAGS) -MMD -MP -c $< -o $@
+
+$(TEST_BIN_DIR)/%: $(TEST_OBJ_DIR)/%.o | $(TEST_BIN_DIR) check-clang
+	$(CC) $(LDFLAGS) -o $@ $^ $(TEST_LDLIBS)
 
 $(TEST_OBJ_DIR)/%.o: $(TEST_SRC_DIR)/%.c \
   | $(TEST_OBJ_DIR) check-clang check-criterion
-	$(CC) $(CPPFLAGS) $(CRITERION_CFLAGS) $(CFLAGS) -MMD -MP -c $< -o $@
+	$(CC) $(CPPFLAGS) $(CRITERION_CFLAGS) $(TEST_CFLAGS) \
+	  -MMD -MP -c $< -o $@
 
-$(TEST_BIN_DIR)/%: $(TEST_OBJ_DIR)/%.o | $(TEST_BIN_DIR) check-clang
-	$(CC) -o $@ $^ $(CRITERION_LIBS) -ldl
+# Tool checks -----------------------------------------------------------------
 
-# Tool checks
 check-clang:
-	@if ! command -v $(CC) >/dev/null 2>&1; then \
+	@command -v $(CC) >/dev/null 2>&1 || { \
 		printf '%s\n' "$(CC) is required to build the project" >&2; \
 		exit 1; \
-	fi
+	}
 
 check-criterion:
-	@if ! command -v pkg-config >/dev/null 2>&1; then \
-		printf '%s\n' "pkg-config is required to build tests" >&2; \
+	@command -v $(PKG_CONFIG) >/dev/null 2>&1 || { \
+		printf '%s\n' "$(PKG_CONFIG) is required to build tests" >&2; \
 		exit 1; \
-	fi
-	@if ! pkg-config --exists criterion; then \
+	}
+	@$(PKG_CONFIG) --exists criterion || { \
 		printf '%s\n' "Criterion development files are required" >&2; \
 		exit 1; \
-	fi
+	}
 
 check-valgrind:
-	@if ! command -v $(VALGRIND) >/dev/null 2>&1; then \
+	@command -v $(VALGRIND) >/dev/null 2>&1 || { \
 		printf '%s\n' "$(VALGRIND) is required to run tests" >&2; \
 		exit 1; \
-	fi
+	}
 
-# Generated dependency files
+FORCE:
+
+# Generated dependency files --------------------------------------------------
+
 -include $(DEPS) $(TEST_DEPS)

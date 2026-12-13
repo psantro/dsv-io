@@ -57,3 +57,4 @@ dkms.conf
 # Build Related Directories
 **/bin/
 **/obj/
+compile_commands.json

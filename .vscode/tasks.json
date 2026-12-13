@@ -13,7 +13,7 @@
         "--",
         "make",
         "-B",
-        "build"
+        "BUILD=${input:build:option}"
       ],
       "group": {
         "kind": "build",
@@ -115,6 +115,22 @@
     }
   ],
   "inputs": [
+    {
+      "id": "build:option",
+      "type": "pickString",
+      "description": "Do you want to build the project in development or production mode?",
+      "options": [
+        {
+          "label": "Development Build",
+          "value": "debug"
+        },
+        {
+          "label": "Production Build",
+          "value": "release"
+        }
+      ],
+      "default": "debug"
+    },
     {
       "id": "test:run:option",
       "type": "pickString",
