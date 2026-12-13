@@ -4,7 +4,7 @@
 Test(dsvio_tests, always_passes) {
   dsvio_dummy_read_dsv_t dsvio_dummmy_read_dsv =
     (dsvio_dummy_read_dsv_t)dlsym(libdsvio, "dsvio_dummy_read_dsv");
-  cr_assert_eq(
+  cr_assert_neq(
     dsvio_dummmy_read_dsv,
     NULL,
     "Could not find symbol 'dsvio_dummy_read_dsv' in the shared library"
