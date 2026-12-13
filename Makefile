@@ -11,7 +11,8 @@ BIN_DIR := bin
 SOURCES := $(wildcard $(SRC_DIR)/*.c)
 OBJECTS := $(patsubst $(SRC_DIR)/%.c,$(OBJ_DIR)/%.o,$(SOURCES))
 DEPS := $(OBJECTS:.o=.d)
-LIBRARY := $(BIN_DIR)/libdsvio.so
+LIBRARY_BASENAME := libdsvio.so
+LIBRARY := $(BIN_DIR)/$(LIBRARY_BASENAME)
 
 # Tests
 TEST_SRC_DIR := tests/src
