@@ -9,7 +9,7 @@ PROJECT_BRIEF          = "Shared library for reading DSV data"
 OUTPUT_DIRECTORY       = docs
 
 # Input
-INPUT                  = include src
+INPUT                  = include src test
 FILE_PATTERNS          = *.h *.c
 RECURSIVE              = YES
 OPTIMIZE_OUTPUT_FOR_C  = YES
