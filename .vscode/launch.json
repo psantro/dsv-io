@@ -1,0 +1,24 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug: Criterion Test",
+      "type": "lldb",
+      "request": "launch",
+      "preLaunchTask": "Test: Debug Server",
+      "targetCreateCommands": [
+        "target create ${workspaceFolder}/test/bin/${input:testBinary}"
+      ],
+      "processCreateCommands": [
+        "gdb-remote localhost:1234"
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "id": "testBinary",
+      "type": "promptString",
+      "description": "Test binary name (a file in test/bin)."
+    }
+  ]
+}

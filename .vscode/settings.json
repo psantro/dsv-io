@@ -35,6 +35,13 @@
     ],
     "editor.tabSize": 2
   },
+  "[yaml]": {
+    "editor.insertSpaces": true,
+    "editor.rulers": [
+      80
+    ],
+    "editor.tabSize": 2
+  },
   "editor.detectIndentation": false,
   "files.encoding": "utf8",
   "files.eol": "\n",
@@ -52,9 +59,14 @@
   "files.insertFinalNewline": true,
   "files.readonlyInclude": {
     "**/bin/": true,
+    "**/docs/": true,
     "**/obj/": true,
     "compile_commands.json": true,
     "LICENSE": true
   },
-  "files.trimTrailingWhitespace": true
+  "files.trimTrailingWhitespace": true,
+  "search.exclude": {
+    "**/docs/html": true,
+    "compile_commands.json": true
+  }
 }

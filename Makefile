@@ -18,6 +18,8 @@ MAKEFLAGS += --no-builtin-rules
 BUILD ?= debug
 CC := clang
 DIR_MODE ?= u=rwx,go=rx
+DOXYFILE ?= $(CURDIR)/Doxyfile
+DOXYGEN ?= doxygen
 HEADERDIR ?= $(INCLUDEDIR)/dsvio
 HEADER_MODE ?= u=rw,go=r
 INCLUDEDIR ?= $(PREFIX)/include
@@ -38,6 +40,7 @@ endif
 # Project directories ---------------------------------------------------------
 
 BIN_DIR := $(CURDIR)/bin
+DOCS_DIR := $(CURDIR)/docs
 INCLUDE_DIR := $(CURDIR)/include
 OBJ_DIR := $(CURDIR)/obj
 SRC_DIR := $(CURDIR)/src
@@ -85,9 +88,9 @@ DEST_LIBDIR = $(DESTDIR)$(LIBDIR)
 
 # Special targets -------------------------------------------------------------
 
-.PHONY: all build ci clean help install uninstall
+.PHONY: all build ci clean docs docs-clean help install uninstall
 .PHONY: test-build test-clean test-run test-run-valgrind
-.PHONY: check-clang check-criterion check-valgrind FORCE
+.PHONY: check-clang check-criterion check-doxygen check-valgrind FORCE
 .SECONDARY: $(TEST_OBJECTS)
 
 # Public targets --------------------------------------------------------------
@@ -109,6 +112,14 @@ ci: ## Full flow: debug tests, then release tests under Valgrind
 clean: ## Remove bin/ and obj/
 	@printf '%s\n' 'Cleaning library build outputs.'
 	$(RM) -r $(BIN_DIR) $(OBJ_DIR)
+
+docs: ## Generate the HTML documentation with Doxygen
+docs: check-doxygen | $(DOCS_DIR)
+	cd $(CURDIR) && $(DOXYGEN) $(DOXYFILE)
+	@printf 'Documentation generated in %s/html\n' "$(DOCS_DIR)"
+
+docs-clean: ## Remove docs/
+	$(RM) -r $(DOCS_DIR)
 
 help: ## Show this help
 	@printf '%s\n' 'Usage: make [BUILD=debug|release] <target>' ''
@@ -158,7 +169,7 @@ test-run-valgrind: check-valgrind test-build $(LIBRARY)
 
 # Build rules -----------------------------------------------------------------
 
-$(BIN_DIR) $(OBJ_DIR) $(TEST_BIN_DIR) $(TEST_OBJ_DIR):
+$(BIN_DIR) $(DOCS_DIR) $(OBJ_DIR) $(TEST_BIN_DIR) $(TEST_OBJ_DIR):
 	mkdir -p $@
 
 $(FLAGS_FILE): FORCE | $(OBJ_DIR)
@@ -194,6 +205,12 @@ check-criterion:
 	}
 	@$(PKG_CONFIG) --exists criterion || { \
 		printf '%s\n' "Criterion development files are required" >&2; \
+		exit 1; \
+	}
+
+check-doxygen:
+	@command -v $(DOXYGEN) >/dev/null 2>&1 || { \
+		printf '%s\n' "$(DOXYGEN) is required to build docs" >&2; \
 		exit 1; \
 	}
 
