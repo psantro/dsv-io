@@ -10,12 +10,12 @@
       "-fPIC",
       "-c",
       "-o",
-      "obj/dsv_i.o",
-      "src/dsv_i.c"
+      "obj/dsvio_reader.o",
+      "src/dsvio_reader.c"
     ],
     "directory": "/home/psantro/dsv-io",
-    "file": "/home/psantro/dsv-io/src/dsv_i.c",
-    "output": "/home/psantro/dsv-io/obj/dsv_i.o"
+    "file": "/home/psantro/dsv-io/src/dsvio_reader.c",
+    "output": "/home/psantro/dsv-io/obj/dsvio_reader.o"
   },
   {
     "arguments": [
@@ -28,11 +28,11 @@
       "-fPIC",
       "-c",
       "-o",
-      "obj/dsv_o.o",
-      "src/dsv_o.c"
+      "obj/dsvio_writer.o",
+      "src/dsvio_writer.c"
     ],
     "directory": "/home/psantro/dsv-io",
-    "file": "/home/psantro/dsv-io/src/dsv_o.c",
-    "output": "/home/psantro/dsv-io/obj/dsv_o.o"
+    "file": "/home/psantro/dsv-io/src/dsvio_writer.c",
+    "output": "/home/psantro/dsv-io/obj/dsvio_writer.o"
   }
 ]
