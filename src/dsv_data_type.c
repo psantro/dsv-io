@@ -4,11 +4,11 @@
 struct dsv_dtype {
   enum dsv_dtype_meta {
     DSV_DTYPE_NUL,
-    DSV_DTYPE_U8,
+    DSV_DTYPE_U08,
     DSV_DTYPE_U16,
     DSV_DTYPE_U32,
     DSV_DTYPE_U64,
-    DSV_DTYPE_I8,
+    DSV_DTYPE_I08,
     DSV_DTYPE_I16,
     DSV_DTYPE_I32,
     DSV_DTYPE_I64,
@@ -32,7 +32,7 @@ dsv_dtype_t dsv_u(size_t num_bytes) {
   switch (num_bytes) {
 #ifdef UINT8_MAX
   case sizeof(uint8_t):
-    return (dsv_dtype_t){.meta = DSV_DTYPE_U8, .data.num_bytes = num_bytes};
+    return (dsv_dtype_t){.meta = DSV_DTYPE_U08, .data.num_bytes = num_bytes};
 #endif
 #ifdef UINT16_MAX
   case sizeof(uint16_t):
@@ -55,7 +55,7 @@ dsv_dtype_t dsv_i(size_t num_bytes) {
   switch (num_bytes) {
 #ifdef INT8_MAX
   case sizeof(int8_t):
-    return (dsv_dtype_t){.meta = DSV_DTYPE_I8, .data.num_bytes = num_bytes};
+    return (dsv_dtype_t){.meta = DSV_DTYPE_I08, .data.num_bytes = num_bytes};
 #endif
 #ifdef INT16_MAX
   case sizeof(int16_t):
