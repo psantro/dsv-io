@@ -1,6 +1,5 @@
 #include "dsv.h"
 #include <dlfcn.h>
-#include <stdio.h>
 
 /*
  * Load symbol `name` from `lib` into `dest`, casting it to `type`.

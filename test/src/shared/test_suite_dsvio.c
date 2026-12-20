@@ -21,7 +21,6 @@
 
 #include "dsv.h"
 #include <criterion/criterion.h>
-#include <criterion/internal/assert.h>
 #include <dlfcn.h>
 
 /* ------------------------------------------------------------------------ */

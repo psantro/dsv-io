@@ -3,7 +3,6 @@
 
 #include "dsv_data_type.h"
 #include <stdbool.h>
-#include <stddef.h>
 #include <stdio.h>
 
 enum dsv_reader_status {

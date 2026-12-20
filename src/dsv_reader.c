@@ -1,5 +1,4 @@
 #include "dsv_reader.h"
-#include <stddef.h>
 
 size_t dsv_reader_read_header(dsv_reader_t *reader, FILE *file) {
   (void)reader;
