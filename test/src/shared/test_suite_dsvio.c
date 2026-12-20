@@ -49,7 +49,6 @@
  * setup_dsvio_api() and cleared by teardown_dsvio_api().
  */
 extern dsv_dsvio_api_t dsvio_api;
-dsv_dsvio_api_t dsvio_api = NULL;
 
 /** @brief Path passed to `dlopen` when loading the library. */
 static char const *const libdsvio_path = LIBDSVIO_PATH;
