@@ -18,7 +18,7 @@ bool dsv_reader_is_status_ok(dsv_reader_t const *reader) {
   return reader->status == DSV_READER_STATUS_OK;
 }
 
-char const *dsv_reader_get_errmsg(dsv_reader_t const *reader) {
+char const *dsv_reader_get_error_msg(dsv_reader_t const *reader) {
   switch (reader->status) {
   case DSV_READER_STATUS_OK:
     return "";
@@ -32,17 +32,4 @@ char const *dsv_reader_get_errmsg(dsv_reader_t const *reader) {
   default:
     return "";
   }
-}
-
-/* Compatibility symbols for existing dynamic-library consumers. */
-size_t dsv_read_header(dsv_reader_t *reader, FILE *file) {
-  return dsv_reader_read_header(reader, file);
-}
-
-size_t dsv_read_contents(dsv_reader_t *reader, FILE *file) {
-  return dsv_reader_read_contents(reader, file);
-}
-
-char const *dsv_reader_get_error_msg(dsv_reader_t const *reader) {
-  return dsv_reader_get_errmsg(reader);
 }

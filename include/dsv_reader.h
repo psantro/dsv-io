@@ -54,10 +54,4 @@ typedef char const *(*dsv_reader_get_error_msg_fn_t)(
   dsv_reader_t const *reader
 );
 
-/* Compatibility aliases for the former function type names. */
-typedef dsv_reader_read_header_fn_t dsv_read_header_t;
-typedef dsv_reader_read_contents_fn_t dsv_read_contents_t;
-typedef dsv_reader_is_status_ok_fn_t dsv_reader_is_status_ok_t;
-typedef dsv_reader_get_error_msg_fn_t dsv_reader_get_errmsg_t;
-
 #endif /* DSV_READER_H */

@@ -115,9 +115,4 @@ dsv_load_dsvio_api(void *library_handle, struct dsv_dsvio_api *api) {
   return NULL;
 }
 
-/* Compatibility entry point for existing dynamic-library consumers. */
-char const *dsv_load_api(void *library_handle, struct dsv_dsvio_api *api) {
-  return dsv_load_dsvio_api(library_handle, api);
-}
-
 #undef DSV_LOAD_SYMBOL

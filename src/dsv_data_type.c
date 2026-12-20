@@ -99,22 +99,3 @@ dsv_dtype_t dsv_dtype_create_category(
       {.num_bytes = num_bytes, .num_cats = num_cats, .cats_labels = cats_labels}
   };
 }
-
-/* Compatibility symbols for existing dynamic-library consumers. */
-dsv_dtype_t dsv_u(size_t num_bytes) {
-  return dsv_dtype_create_unsigned(num_bytes);
-}
-
-dsv_dtype_t dsv_i(size_t num_bytes) {
-  return dsv_dtype_create_signed(num_bytes);
-}
-
-dsv_dtype_t dsv_str(size_t max_len) {
-  return dsv_dtype_create_string(max_len);
-}
-
-dsv_dtype_t dsv_cat(
-  size_t num_bytes, size_t num_cats, char const *cats_labels
-) {
-  return dsv_dtype_create_category(num_bytes, num_cats, cats_labels);
-}
