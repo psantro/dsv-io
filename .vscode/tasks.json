@@ -39,7 +39,7 @@
         "make",
         "-B",
         "build",
-        "test-build",
+        "${input:runTestBuild}",
         "BUILD=debug"
       ],
       "group": {
@@ -210,15 +210,31 @@
       "description": "Build in development or production mode?",
       "options": [
         {
-          "label": "Development Build",
+          "label": "Build in development mode",
           "value": "debug"
         },
         {
-          "label": "Production Build",
+          "label": "Build in production mode",
           "value": "release"
         }
       ],
       "default": "debug"
+    },
+    {
+      "id": "runTestBuild",
+      "type": "pickString",
+      "description": "Also build tests after the main build?",
+      "options": [
+        {
+          "label": "Build tests after the main build",
+          "value": "test-build"
+        },
+        {
+          "label": "Don't build tests after the main build",
+          "value": ""
+        }
+      ],
+      "default": "test-build"
     },
     {
       "id": "testMode",
@@ -226,11 +242,11 @@
       "description": "Run the tests with or without Valgrind?",
       "options": [
         {
-          "label": "With Valgrind",
+          "label": "Run with Valgrind",
           "value": "test-run-valgrind"
         },
         {
-          "label": "Without Valgrind",
+          "label": "Run without Valgrind",
           "value": "test-run"
         }
       ],

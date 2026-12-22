@@ -54,7 +54,9 @@ TEST_SRC_DIR := $(TEST_DIR)/src
 BASE_CFLAGS := -std=c23 $(WARNINGS) -fPIC
 CFLAGS_debug := -O0 -g
 CFLAGS_release := $(RELEASE_OPTIMIZER) -DNDEBUG
-CPPFLAGS += -I$(INCLUDE_DIR)
+# include/: public headers, as <dsvio/...>. src/: internal headers, for tests.
+# `override` keeps these paths when CPPFLAGS is set on the command line.
+override CPPFLAGS := -I$(INCLUDE_DIR) -I$(SRC_DIR) $(CPPFLAGS)
 # User-supplied CFLAGS come last so they can override the defaults.
 LIB_CFLAGS := $(BASE_CFLAGS) $(CFLAGS_$(BUILD)) $(CFLAGS)
 TEST_CFLAGS := $(BASE_CFLAGS) -O0 -g $(CFLAGS)
@@ -70,12 +72,17 @@ LIBRARY_NAME := $(notdir $(LIBRARY))
 OBJECTS = $(patsubst $(SRC_DIR)/%.c,$(OBJ_DIR)/%.o,$(SOURCES))
 SOURCES := $(wildcard $(SRC_DIR)/*.c)
 
+# Only these headers are installed. Headers in src/ are internal.
+PUBLIC_HEADERS := $(addprefix $(INCLUDE_DIR)/dsvio/,\
+  dsv.h dsv_data_types.h dsv_reader.h dsv_writer.h)
+
 # Test files ------------------------------------------------------------------
 
 CRITERION_CFLAGS := $(shell $(PKG_CONFIG) --cflags criterion 2>/dev/null)
 CRITERION_LIBS := $(shell $(PKG_CONFIG) --libs criterion 2>/dev/null)
 TEST_BINARIES = $(TEST_NAMES:%=$(TEST_BIN_DIR)/%)
 TEST_DEPS = $(TEST_OBJECTS:.o=.d)
+TEST_FLAGS_FILE := $(TEST_OBJ_DIR)/.flags
 TEST_LDLIBS := $(CRITERION_LIBS) -ldl
 TEST_NAMES = $(basename $(notdir $(TEST_SOURCES)))
 TEST_OBJECTS = $(TEST_NAMES:%=$(TEST_OBJ_DIR)/%.o)
@@ -131,11 +138,7 @@ install: ## Install the library and headers under PREFIX
 install: $(LIBRARY)
 	$(INSTALL) -d -m $(DIR_MODE) $(DEST_LIBDIR) $(DEST_HEADERDIR)
 	$(INSTALL) -m $(LIB_MODE) $(LIBRARY) $(DEST_LIBDIR)/$(LIBRARY_NAME)
-	@set -e; cd $(INCLUDE_DIR); \
-	find . -type f -name '*.h' | while read -r header; do \
-		$(INSTALL) -D -m $(HEADER_MODE) "$$header" \
-			"$(DEST_HEADERDIR)/$$header"; \
-	done
+	$(INSTALL) -m $(HEADER_MODE) $(PUBLIC_HEADERS) $(DEST_HEADERDIR)
 
 uninstall: ## Remove the installed library and headers
 	$(RM) $(DEST_LIBDIR)/$(LIBRARY_NAME)
@@ -182,11 +185,16 @@ $(LIBRARY): $(OBJECTS) | $(BIN_DIR) check-clang
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c $(FLAGS_FILE) | $(OBJ_DIR) check-clang
 	$(CC) $(CPPFLAGS) $(LIB_CFLAGS) -MMD -MP -c $< -o $@
 
+$(TEST_FLAGS_FILE): FORCE | $(TEST_OBJ_DIR)
+	@printf '%s\n' '$(CC) $(CPPFLAGS) $(CRITERION_CFLAGS) $(TEST_CFLAGS)' | cmp -s - $@ || \
+	  printf '%s\n' '$(CC) $(CPPFLAGS) $(CRITERION_CFLAGS) $(TEST_CFLAGS)' > $@
+
 $(TEST_BIN_DIR)/%: $(TEST_OBJ_DIR)/%.o | $(TEST_BIN_DIR) check-clang
 	$(CC) $(LDFLAGS) -o $@ $^ $(TEST_LDLIBS)
 
-$(TEST_OBJ_DIR)/%.o: $(TEST_SRC_DIR)/%.c \
+$(TEST_OBJ_DIR)/%.o: $(TEST_SRC_DIR)/%.c $(TEST_FLAGS_FILE) \
   | $(TEST_OBJ_DIR) check-clang check-criterion
+	@mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(CRITERION_CFLAGS) $(TEST_CFLAGS) \
 	  -MMD -MP -c $< -o $@
 

@@ -1,4 +1,4 @@
-#include "dsv.h"
+#include <dsvio/dsv.h>
 #include <dlfcn.h>
 
 /*
@@ -18,8 +18,17 @@
     }                                                                          \
   }
 
-char const *dsv_load_data_type_api(
-  void *library_handle, struct dsv_data_type_api *data_type_api
+#define DSV_HANDLE_API_SUBLOADER(loader)                                       \
+  {                                                                            \
+    char const *err_;                                                          \
+    err_ = (loader);                                                           \
+    if (err_ != NULL) {                                                        \
+      return err_;                                                             \
+    }                                                                          \
+  }
+
+char const *dsv_load_data_types_api(
+  void *library_handle, struct dsv_data_types_api *data_type_api
 ) {
   DSV_LOAD_SYMBOL(
     library_handle,
@@ -71,15 +80,9 @@ dsv_load_reader_api(void *library_handle, struct dsv_reader_api *reader_api) {
   );
   DSV_LOAD_SYMBOL(
     library_handle,
-    reader_api->is_status_ok,
-    dsv_reader_is_status_ok_fn_t,
-    "dsv_reader_is_status_ok"
-  );
-  DSV_LOAD_SYMBOL(
-    library_handle,
-    reader_api->get_error_msg,
-    dsv_reader_get_error_msg_fn_t,
-    "dsv_reader_get_error_msg"
+    reader_api->error,
+    dsv_reader_error_fn_t,
+    "dsv_reader_error"
   );
 
   return NULL;
@@ -94,24 +97,17 @@ dsv_load_writer_api(void *library_handle, struct dsv_writer_api *writer_api) {
 
 char const *
 dsv_load_dsvio_api(void *library_handle, struct dsv_dsvio_api *api) {
-  char const *error_msg;
 
-  error_msg = dsv_load_data_type_api(library_handle, &api->data_types);
-  if (error_msg != NULL) {
-    return error_msg;
-  }
+  DSV_HANDLE_API_SUBLOADER(
+    dsv_load_data_types_api(library_handle, &api->data_types)
+  );
 
-  error_msg = dsv_load_reader_api(library_handle, &api->reader);
-  if (error_msg != NULL) {
-    return error_msg;
-  }
+  DSV_HANDLE_API_SUBLOADER(dsv_load_reader_api(library_handle, &api->reader));
 
-  error_msg = dsv_load_writer_api(library_handle, &api->writer);
-  if (error_msg != NULL) {
-    return error_msg;
-  }
+  DSV_HANDLE_API_SUBLOADER(dsv_load_writer_api(library_handle, &api->writer));
 
   return NULL;
 }
 
 #undef DSV_LOAD_SYMBOL
+#undef DSV_HANDLE_API_SUBLOADER

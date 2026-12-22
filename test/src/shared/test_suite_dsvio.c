@@ -13,7 +13,7 @@
 #ifndef TEST_SUITE_DSVIO_C
 #define TEST_SUITE_DSVIO_C
 
-#include "dsv.h"
+#include <dsvio/dsv.h>
 #include <criterion/criterion.h>
 #include <dlfcn.h>
 
