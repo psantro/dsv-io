@@ -1,9 +1,9 @@
 #ifndef DSV_H
 #define DSV_H
 
-#include <dsvio/dsv_data_types.h>
-#include <dsvio/dsv_reader.h>
-#include <dsvio/dsv_writer.h>
+#include "dsvio/dsv_data_types.h"
+#include "dsvio/dsv_reader.h"
+#include "dsvio/dsv_writer.h"
 
 typedef struct dsv_data_types_api {
   dsv_dtype_unsigned_fn_t create_unsigned;

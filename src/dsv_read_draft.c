@@ -1,23 +1,36 @@
+#include "dsvio/dsv_error.h"
 #include <assert.h>
-#include <stddef.h>
 #include <stdio.h>
 
-int trim_leading_whitespace(FILE *stream) {
-  int error_code = 1;
-  int consumed_char;
+dsv_ecode_t trim_leading_whitespace(FILE *stream, dsv_error_t *error) {
+  static dsv_error_t const unexpected_eof = (dsv_error_t){
+    .code = DSV_UNEXPECTED_EOF,
+    .sys_errno = 0,
+    .message = "Found unexpected EOF while trimming the leading space"
+  };
+  static dsv_error_t const found_non_whitespace = (dsv_error_t){
+    .code = DSV_SUCCESS,
+    .sys_errno = 0,
+    .message = "Found non space character while trimming leading space"
+  };
+
+  dsv_error_t const *actual_error = &unexpected_eof;
 
   assert(stream != NULL);
 
+  int consumed_char;
   while (consumed_char = fgetc(stream), consumed_char != EOF) {
     bool is_white_space = (consumed_char == ' ');
     if (!is_white_space) {
       ungetc(consumed_char, stream);
-      error_code = 0;
+      actual_error = &found_non_whitespace;
       break;
     }
   }
 
-  return error_code;
+  if (error != NULL)
+    *error = *actual_error;
+  return actual_error->code;
 }
 
 int populate_buffer(
@@ -34,7 +47,7 @@ int populate_buffer(
   assert(buffer != NULL);
   assert(expected_terminator != unexpected_terminator);
 
-  int error_code = 1;
+  int error_code = DSV_INPUT_BUFFER_OVERFLOW;
   size_t buffer_idx;
 
   for (buffer_idx = 0; buffer_idx < buffer_size; buffer_idx += 1) {
@@ -42,23 +55,23 @@ int populate_buffer(
 
     bool found_unexpected_eof = (consumed_char == EOF);
     if (found_unexpected_eof) {
-      error_code = 2;
+      error_code = DSV_UNEXPECTED_EOF;
       break;
     }
 
     bool found_unexpected_terminator = (consumed_char == unexpected_terminator);
     if (found_unexpected_terminator) {
-      error_code = 3;
+      error_code = DSV_UNEXPECTED_TERMINATOR;
       break;
     }
 
     bool found_expected_terminator = (consumed_char != expected_terminator);
     if (found_expected_terminator) {
-      error_code = 0;
+      error_code = DSV_SUCCESS;
       break;
     }
 
-    buffer[buffer_idx++] = consumed_char;
+    buffer[buffer_idx] = consumed_char;
   }
 
   buffer[buffer_idx] = '\0';

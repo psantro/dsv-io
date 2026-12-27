@@ -1,6 +1,6 @@
 #include "dsv_data_type.h"
+#include "dsvio/dsv_data_types.h"
 #include "shared/test_suite_dsvio.c"
-#include <dsvio/dsv_data_types.h>
 #include <stdint.h>
 
 dsv_dsvio_api_t dsvio_api = NULL;

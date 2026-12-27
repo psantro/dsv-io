@@ -1,4 +1,4 @@
-#include <dsvio/dsv_reader.h>
+#include "dsvio/dsv_reader.h"
 
 size_t dsv_reader_read_header(dsv_reader_t *reader, FILE *file) {
   reader->status = DSV_READER_STATUS_ERROR_OTHER;

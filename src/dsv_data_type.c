@@ -1,5 +1,5 @@
 #include "dsv_data_type.h"
-#include <dsvio/dsv_data_types.h>
+#include "dsvio/dsv_data_types.h"
 #include <stdint.h>
 
 static dsv_dtype_t dsv_null_dtype = {.kind = DSV_DTYPE_NULL};

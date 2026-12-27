@@ -1,7 +1,7 @@
 #ifndef DSV_READER_H
 #define DSV_READER_H
 
-#include <dsvio/dsv_data_types.h>
+#include "dsvio/dsv_data_types.h"
 #include <stdbool.h>
 #include <stdio.h>
 
