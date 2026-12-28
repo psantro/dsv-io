@@ -1,13 +1,36 @@
+/**
+ * @file dsv_error.c
+ * @author Pablo Sánchez Troncoso (psantro.github.io)
+ * @brief Implementation of dsvio error state and formatting operations.
+ * @version 0.1
+ * @date 2026-12-28
+ *
+ * @copyright Copyright (c) 2026
+ *
+ */
 #include "dsv_error.h"
 #include <assert.h>
 #include <stdio.h>
 
+/** @brief Format string used for rendered dsvio error messages. */
 #ifndef DSV_ERROR_FORMAT
 #define DSV_ERROR_FORMAT "%s:%u: %s: %s: %s"
 #endif /* DSV_ERROR_FORMAT */
 
+/**
+ * @brief Check whether an error value contains a complete set error.
+ *
+ * @param[in] error Error value to validate.
+ * @return @c true if all required error fields are valid; @c false otherwise.
+ */
 static bool validate_error(dsv_error const *error);
 
+/**
+ * @brief Get the text label for an error severity.
+ *
+ * @param[in] severity Severity value to convert.
+ * @return Severity label, or @c NULL for an unset severity.
+ */
 static char const *get_severity_message(dsv_error_severity severity);
 
 dsv_error dsv_error_init() {
