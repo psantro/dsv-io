@@ -1,22 +1,32 @@
 #ifndef DSVIO_DSV_ERROR_H
 #define DSVIO_DSV_ERROR_H
 
-#define DSV_ERROR_MESSAGE_SIZE 256
+#include <stdio.h>
+
+typedef enum dsv_error_severity dsv_error_severity;
 
 typedef enum dsv_error_code {
-  DSV_SUCCESS = 0,
-  DSV_UNEXPECTED_EOF,
-  DSV_INPUT_BUFFER_OVERFLOW,
-  DSV_UNEXPECTED_TERMINATOR
-} dsv_ecode_t;
+  DSVIO_SUCCESS = 0,
 
-typedef struct dsv_error {
-  enum dsv_error_code code;
-  int sys_errno;
-  char message[DSV_ERROR_MESSAGE_SIZE];
-} dsv_error_t;
+  DSVIO_UNEXPECTED_EOF,
+  DSVIO_INPUT_BUFFER_OVERFLOW,
+  DSVIO_UNEXPECTED_TERMINATOR,
 
+  DSVIO_ERRNO_SET
+} dsv_error_code;
 
-char const *dsv_get_error_msg(dsv_ecode_t error_code);
+typedef struct dsv_error dsv_error;
+
+dsv_error dsv_error_init();
+
+void dsv_error_clear(dsv_error *error);
+
+int dsv_error_write(FILE *stream, dsv_error const *error);
+
+int dsv_error_to_string(size_t size, char buffer[size], dsv_error const *error);
+
+int dsv_error_get_errno(dsv_error const *error);
+
+char const *dsv_error_get_message(dsv_error const *error);
 
 #endif /* DSVIO_DSV_ERROR_H */
